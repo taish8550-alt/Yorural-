@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asociaciones Viajes YoRural Travel</title>
+  <!-- Icono y configuración para que aparezca el logo al instalar en la pantalla de inicio del iPad/iPhone -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="YoRural Travel" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="logo.png" />
+  <link id="faviconIcon" rel="icon" type="image/png" href="logo.png" />
+  <!-- Fuente Inter para una lectura limpia en móvil, tablet y escritorio -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS para leer y exportar archivos Excel (.xlsx / .csv) en el navegador -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+  <!-- Firebase para guardar en la nube y compartir en tiempo real -->
+  <script type="module">
+    (async () => {
+      try {
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+        ]);
+
+        window.__YORURAL_CLOUD__ = {
+          initializeApp: appMod.initializeApp,
+          getAuth: authMod.getAuth,
+          signInAnonymously: authMod.signInAnonymously,
+          signInWithCustomToken: authMod.signInWithCustomToken,
+          onAuthStateChanged: authMod.onAuthStateChanged,
+          getFirestore: fsMod.getFirestore,
+          doc: fsMod.doc,
+          getDoc: fsMod.getDoc,
+          setDoc: fsMod.setDoc,
+          deleteDoc: fsMod.deleteDoc,
+          onSnapshot: fsMod.onSnapshot,
+          collection: fsMod.collection
+        };
+        window.dispatchEvent(new Event('yorural-cloud-ready'));
+      } catch (e) {
+        console.warn('Nube no disponible en este entorno, se usa almacenamiento local:', e);
+      }
+    })();
+  </script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            yorural: {
+              green: '#16a34a',
+              greenDark: '#15803d',
+              lime: '#eab308',
+              orange: '#ea580c',
+              amber: '#f59e0b',
+              blue: '#0284c7',
+              dark: '#0f172a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Mejoras sutiles de desplazamiento y tarjetas inspiradas en la identidad de YoRural Travel */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .yorural-gradient {
+      background: linear-gradient(120deg, #0f172a 0%, #14532d 42%, #ea580c 100%);
+    }
+    .accent-bar {
+      background: linear-gradient(90deg, #16a34a 0%, #eab308 50%, #ea580c 100%);
+    }
+    /* Evitar desbordamientos horizontales en tablas o modales */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Barra superior con la identidad cromática de Viajes YoRural Travel -->
+  <header class="yorural-gradient text-white shadow-lg sticky top-0 z-30">
+    <div class="accent-bar h-1.5 w-full"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Título y lema inspirados en el logo -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
+            <!-- Icono SVG de autocar rural / rutas -->
+            <svg class="w-7 h-7 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 17h8M8 17a2 2 0 11-4 0 2 2 0 014 0zm8 0a2 2 0 104 0 2 2 0 00-4 0zM5 17H4a1 1 0 01-1-1V7a3 3 0 013-3h12a3 3 0 013 3v9a1 1 0 01-1 1h-1M3 11h18M7 7h3m4 0h3" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">
+                Asociaciones Viajes YoRural Travel
+              </h1>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30">
+                Captación y Grupos
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-emerald-100/90 mt-0.5 italic">
+              "No sueñes tu vida, vive tu sueño" · Gestión por zonas, seguimiento y citas al móvil
+            </p>
+          </div>
+        </div>
+
+        <!-- Acciones principales -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <a
+            href="ficha-viaje.html"
+            class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm shadow transition"
+            title="Abrir Fichas de Viaje y Grupo"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Fichas de Viaje
+          </a>
+
+          <button
+            id="btnNewAssociation"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-bold text-sm shadow-md transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            Nueva ficha
+          </button>
+
+          <label
+            for="excelFileInput"
+            class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm border border-white/20 transition cursor-pointer"
+            title="Importar datos desde Excel o CSV"
+          >
+            <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            Importar Excel
+          </label>
+          <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+
+          <button
+            id="btnExportExcel"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow transition cursor-pointer"
+            title="Descargar copia actualizada en Excel"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Exportar Excel
+          </button>
+
+          <button
+            id="btnDownloadAllCalendar"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-semibold text-sm shadow transition cursor-pointer"
+            title="Descargar archivo de calendario (.ics) con todas las citas programadas"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            Citas (.ics)
+          </button>
+
+          <button
+            id="btnDownloadSelfApp"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-sm border border-white/20 shadow transition cursor-pointer"
+            title="Guardar copia completa de la app (.HTML) con los datos"
+          >
+            <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+            </svg>
+            Guardar App (.HTML)
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Aviso informativo discreto y útil sobre persistencia y calendario -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+          <h2 class="text-sm font-bold text-slate-900">
+            Agenda guardada en la nube para el equipo (sin tener que cargar el Excel cada vez)
+          </h2>
+        </div>
+        <p id="cloudStatusText" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Conectando con el almacenamiento compartido de <strong>Viajes YoRural Travel</strong>... Cada cambio que hagas en las fichas se guarda automáticamente para ti y para tu equipo. Usa <strong>Exportar Excel</strong> para descargar una copia local y <strong>Calendario (.ics) / Google Cal</strong> en cada cita para recibir avisos en el móvil.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button
+          id="btnResetSample"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+        >
+          Restaurar ejemplos
+        </button>
+      </div>
+    </section>
+
+    <!-- Panel de métricas rápidas -->
+    <section id="statsBar" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Asociaciones</p>
+        <p id="statTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Zonas activas</p>
+        <p id="statZones" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Contactados</p>
+        <p id="statContacted" class="text-2xl font-extrabold text-sky-600 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Con cita</p>
+        <p id="statMeetings" class="text-2xl font-extrabold text-orange-600 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Interesados</p>
+        <p id="statInterested" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Confirmados</p>
+        <p id="statConfirmed" class="text-2xl font-extrabold text-green-700 mt-1">0</p>
+      </div>
+    </section>
+
+    <!-- Filtros por Zona, Estado, Acción y Búsqueda -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Buscador -->
+        <div class="relative">
+          <label for="searchInput" class="block text-xs font-semibold text-slate-600 mb-1">Buscar asociación o contacto</label>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Nombre, localidad, teléfono, persona..."
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          />
+        </div>
+
+        <!-- Filtro por Zona / Provincia -->
+        <div>
+          <label for="zoneFilter" class="block text-xs font-semibold text-slate-600 mb-1">Zona / Provincia</label>
+          <select
+            id="zoneFilter"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          >
+            <option value="TODAS">Todas las zonas</option>
+          </select>
+        </div>
+
+        <!-- Filtro por Estado -->
+        <div>
+          <label for="statusFilter" class="block text-xs font-semibold text-slate-600 mb-1">Estado de captación</label>
+          <select
+            id="statusFilter"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          >
+            <option value="TODOS">Todos los estados</option>
+            <option value="Interesado">Interesado</option>
+            <option value="Pendiente decidir">Pendiente decidir</option>
+            <option value="Confirmado viaje">Confirmado viaje</option>
+            <option value="Próxima temporada">Próxima temporada</option>
+            <option value="Sin contactar">Sin contactar</option>
+          </select>
+        </div>
+
+        <!-- Filtro por Acción / Seguimiento -->
+        <div>
+          <label for="actionFilter" class="block text-xs font-semibold text-slate-600 mb-1">Acción realizada</label>
+          <select
+            id="actionFilter"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          >
+            <option value="TODAS">Todas las acciones</option>
+            <option value="Llamada">Llamada realizada</option>
+            <option value="Email">Email enviado</option>
+            <option value="Visita">Visita realizada</option>
+            <option value="Presupuesto">Presupuesto enviado</option>
+            <option value="Con cita">Con reunión / cita programada</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Pestañas rápidas de zonas -->
+      <div id="zoneTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1"></div>
+    </section>
+
+    <!-- Contenedor donde se renderizan las zonas y fichas editables -->
+    <section id="zonesContainer" class="space-y-8"></section>
+
+    <!-- Estado vacío si no hay resultados con el filtro actual -->
+    <div id="emptyState" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-3">
+      <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto font-bold text-xl">
+        !
+      </div>
+      <h3 class="text-base font-bold text-slate-800">No hay asociaciones que coincidan con el filtro</h3>
+      <p class="text-sm text-slate-500 max-w-md mx-auto">
+        Prueba a cambiar la zona o el estado seleccionado, limpiar la búsqueda o crear una nueva ficha de asociación.
+      </p>
+      <button
+        id="btnClearFilters"
+        type="button"
+        class="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition cursor-pointer"
+      >
+        Limpiar filtros
+      </button>
+    </div>
+  </main>
+
+  <!-- Modal para crear o editar una ficha completa de asociación -->
+  <div id="associationModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-3xl my-auto overflow-hidden">
+      <div class="yorural-gradient text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 id="modalTitle" class="text-lg font-bold">Ficha de Asociación / Entidad</h3>
+          <p class="text-xs text-emerald-100">Completa o actualiza todos los datos y el historial de contacto</p>
+        </div>
+        <button
+          id="btnCloseModal"
+          type="button"
+          class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold transition cursor-pointer"
+          aria-label="Cerrar ventana"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="associationForm" class="p-5 sm:p-6 space-y-6 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="assocId" />
+
+        <!-- Cabecera de zona y agente -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <div>
+            <label for="assocZone" class="block text-xs font-bold text-slate-700 mb-1">Zona / Provincia *</label>
+            <input
+              id="assocZone"
+              type="text"
+              required
+              placeholder="Ej. Sierra Norte, Cuenca, Costa..."
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+          <div>
+            <label for="assocAgent" class="block text-xs font-bold text-slate-700 mb-1">Agente comercial</label>
+            <input
+              id="assocAgent"
+              type="text"
+              placeholder="Nombre del comercial"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+          <div>
+            <label for="assocStatus" class="block text-xs font-bold text-slate-700 mb-1">Estado actual</label>
+            <select
+              id="assocStatus"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            >
+              <option value="Sin contactar">Sin contactar</option>
+              <option value="Interesado">Interesado</option>
+              <option value="Pendiente decidir">Pendiente decidir</option>
+              <option value="Confirmado viaje">Confirmado viaje</option>
+              <option value="Próxima temporada">Próxima temporada</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Datos de la asociación -->
+        <div class="space-y-4">
+          <h4 class="text-sm font-extrabold uppercase tracking-wider text-emerald-700 border-b border-emerald-100 pb-1.5">
+            Datos de la Asociación / Entidad
+          </h4>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="assocName" class="block text-xs font-bold text-slate-700 mb-1">Nombre de la Asociación / Centro *</label>
+              <input
+                id="assocName"
+                type="text"
+                required
+                placeholder="Ej. Hogar del Pensionista San Isidro"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+            <div>
+              <label for="assocType" class="block text-xs font-bold text-slate-700 mb-1">Tipo de entidad</label>
+              <select
+                id="assocType"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              >
+                <option value="Hogar del Pensionista">Hogar del Pensionista</option>
+                <option value="Asoc. Cultural">Asoc. Cultural</option>
+                <option value="Jubilados">Jubilados</option>
+                <option value="Ayto. / Tercera Edad">Ayto. / Tercera Edad</option>
+                <option value="Club">Club</option>
+                <option value="Otra entidad">Otra entidad</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="assocAddress" class="block text-xs font-bold text-slate-700 mb-1">Dirección / Localidad</label>
+            <input
+              id="assocAddress"
+              type="text"
+              placeholder="Calle, plaza o pueblo"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="assocContact" class="block text-xs font-bold text-slate-700 mb-1">Persona de contacto</label>
+              <input
+                id="assocContact"
+                type="text"
+                placeholder="Nombre y apellidos"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+            <div>
+              <label for="assocRole" class="block text-xs font-bold text-slate-700 mb-1">Cargo</label>
+              <input
+                id="assocRole"
+                type="text"
+                placeholder="Presidente/a, Secretario/a, Coordinador/a..."
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="assocPhone" class="block text-xs font-bold text-slate-700 mb-1">Teléfono principal</label>
+              <input
+                id="assocPhone"
+                type="tel"
+                placeholder="Ej. 660 427 711"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+            <div>
+              <label for="assocEmail" class="block text-xs font-bold text-slate-700 mb-1">Email</label>
+              <input
+                id="assocEmail"
+                type="email"
+                placeholder="correo@asociacion.es"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="assocMembers" class="block text-xs font-bold text-slate-700 mb-1">Nº Socios aprox.</label>
+              <input
+                id="assocMembers"
+                type="number"
+                min="0"
+                placeholder="Ej. 85"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+            <div>
+              <label for="assocTripsYear" class="block text-xs font-bold text-slate-700 mb-1">Viajes habituales / año</label>
+              <input
+                id="assocTripsYear"
+                type="text"
+                placeholder="Ej. 3 al año"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+            <div>
+              <label for="assocSeason" class="block text-xs font-bold text-slate-700 mb-1">Época preferida</label>
+              <input
+                id="assocSeason"
+                type="text"
+                placeholder="Primavera, otoño, puente..."
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+          </div>
+
+          <div>
+            <span class="block text-xs font-bold text-slate-700 mb-2">Destinos de interés</span>
+            <div class="flex flex-wrap gap-2">
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium cursor-pointer">
+                <input type="checkbox" name="destinos" value="Costa / Playa" class="rounded text-emerald-600" />
+                Costa / Playa
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium cursor-pointer">
+                <input type="checkbox" name="destinos" value="Cultural" class="rounded text-emerald-600" />
+                Cultural
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium cursor-pointer">
+                <input type="checkbox" name="destinos" value="Balneario" class="rounded text-emerald-600" />
+                Balneario
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium cursor-pointer">
+                <input type="checkbox" name="destinos" value="Internacional" class="rounded text-emerald-600" />
+                Internacional
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium cursor-pointer">
+                <input type="checkbox" name="destinos" value="Circuitos" class="rounded text-emerald-600" />
+                Circuitos
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Historial de contactos, acciones y cita vinculada a calendario -->
+        <div class="space-y-4">
+          <h4 class="text-sm font-extrabold uppercase tracking-wider text-orange-700 border-b border-orange-100 pb-1.5">
+            Historial de Contactos, Acciones y Cita
+          </h4>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="assocFirstDate" class="block text-xs font-bold text-slate-700 mb-1">Fecha 1º contacto</label>
+              <input
+                id="assocFirstDate"
+                type="date"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+            <div>
+              <label for="assocSecondDate" class="block text-xs font-bold text-slate-700 mb-1">Fecha 2º contacto</label>
+              <input
+                id="assocSecondDate"
+                type="date"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+            <div>
+              <label for="assocBudgetQuote" class="block text-xs font-bold text-slate-700 mb-1">Presupuesto / Destino</label>
+              <input
+                id="assocBudgetQuote"
+                type="text"
+                placeholder="Ej. Circuito Andalucía 4 días"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+          </div>
+
+          <div>
+            <span class="block text-xs font-bold text-slate-700 mb-2">¿Qué gestiones se han realizado?</span>
+            <div class="flex flex-wrap gap-2">
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold cursor-pointer">
+                <input type="checkbox" name="acciones" value="Llamada" class="rounded text-emerald-600" />
+                Llamada
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold cursor-pointer">
+                <input type="checkbox" name="acciones" value="Email" class="rounded text-sky-600" />
+                Email enviado
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold cursor-pointer">
+                <input type="checkbox" name="acciones" value="Visita" class="rounded text-amber-600" />
+                Visita
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold cursor-pointer">
+                <input type="checkbox" name="acciones" value="Presupuesto" class="rounded text-orange-600" />
+                Envío presupuesto
+              </label>
+            </div>
+          </div>
+
+          <!-- Programación de reunión / cita con aviso en el calendario del móvil -->
+          <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-amber-900 uppercase tracking-wide">
+                Reunión / Cita programada (aviso en calendario del móvil)
+              </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="assocMeetingDateTime" class="block text-xs font-bold text-slate-700 mb-1">Fecha y hora de la cita</label>
+                <input
+                  id="assocMeetingDateTime"
+                  type="datetime-local"
+                  class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+                />
+              </div>
+              <div>
+                <label for="assocMeetingPlace" class="block text-xs font-bold text-slate-700 mb-1">Lugar o medio de la reunión</label>
+                <input
+                  id="assocMeetingPlace"
+                  type="text"
+                  placeholder="Sede de la asociación, llamada, ayuntamiento..."
+                  class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label for="assocNotes" class="block text-xs font-bold text-slate-700 mb-1">Notas de seguimiento / Próximos pasos</label>
+            <textarea
+              id="assocNotes"
+              rows="3"
+              placeholder="Anota respuestas, preferencias del grupo, fechas clave o recordatorios..."
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Botones del modal -->
+        <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-200">
+          <button
+            id="btnCancelModal"
+            type="button"
+            class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-sm font-semibold transition cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow transition cursor-pointer"
+          >
+            Guardar ficha
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ventana de notificaciones / mensajes en pantalla (sin usar alert) -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <script>
+    /**
+     * Aplicación: Asociaciones Viajes YoRural Travel
+     * Objetivo: Gestionar fichas de asociaciones organizadas por zonas, registrar llamadas/emails/visitas/citas,
+     * importar y exportar Excel sin depender de recargar cada vez, y generar eventos de calendario (.ics y Google Calendar)
+     * para recibir avisos en el móvil.
+     */
+
+    // Datos iniciales de ejemplo estructurados por zonas para empezar a trabajar de inmediato
+    const DEFAULT_ASSOCIATIONS = [
+      {
+        id: 'asoc-1',
+        zona: 'Sierra y Serranía',
+        agente: 'Comercial YoRural',
+        nombre: 'Asociación de Jubilados y Pensionistas El Robledal',
+        tipo: 'Jubilados',
+        direccion: 'Plaza Mayor, 4 · Cañete',
+        contacto: 'Carmen López',
+        cargo: 'Presidenta',
+        telefono: '612 345 678',
+        email: 'robledal.canete@ejemplo.es',
+        socios: 92,
+        viajesAnio: '3 al año',
+        epoca: 'Primavera y otoño',
+        destinos: ['Balneario', 'Cultural'],
+        fecha1: '2026-11-10',
+        fecha2: '2026-11-18',
+        acciones: ['Llamada', 'Email', 'Presupuesto'],
+        presupuestoDestino: 'Balneario 4 noches (mayo)',
+        citaFechaHora: '2027-01-12T10:30',
+        citaLugar: 'Hogar del Jubilado de Cañete',
+        estado: 'Interesado',
+        notas: 'Piden autobús cómodo y excursiones suaves. Quieren presentar propuestas a la junta.'
+      },
+      {
+        id: 'asoc-2',
+        zona: 'Sierra y Serranía',
+        agente: 'Comercial YoRural',
+        nombre: 'Asociación Cultural Caminos Rurales',
+        tipo: 'Asoc. Cultural',
+        direccion: 'C/ Real, 19 · Priego',
+        contacto: 'Antonio Navarro',
+        cargo: 'Secretario',
+        telefono: '654 987 321',
+        email: 'caminos.priego@ejemplo.es',
+        socios: 64,
+        viajesAnio: '2 al año',
+        epoca: 'Puentes y primavera',
+        destinos: ['Cultural', 'Circuitos'],
+        fecha1: '2026-12-02',
+        fecha2: '',
+        acciones: ['Email'],
+        presupuestoDestino: 'Circuito Patrimonio y Gastronomía',
+        citaFechaHora: '',
+        citaLugar: '',
+        estado: 'Pendiente decidir',
+        notas: 'Se envió dossier inicial por correo; pendiente llamar la próxima semana.'
+      },
+      {
+        id: 'asoc-3',
+        zona: 'Valle y Ribera',
+        agente: 'Comercial YoRural',
+        nombre: 'Hogar del Pensionista Sol de Ribera',
+        tipo: 'Hogar del Pensionista',
+        direccion: 'Avda. de la Constitución, 12 · Tarancón',
+        contacto: 'Miguel Ángel Ruiz',
+        cargo: 'Coordinador de viajes',
+        telefono: '699 112 233',
+        email: 'soldribera@ejemplo.es',
+        socios: 140,
+        viajesAnio: '4 al año',
+        epoca: 'Todo el año excepto agosto',
+        destinos: ['Costa / Playa', 'Circuitos', 'Balneario'],
+        fecha1: '2026-10-20',
+        fecha2: '2026-11-05',
+        acciones: ['Llamada', 'Visita', 'Email', 'Presupuesto'],
+        presupuestoDestino: 'Escapada Costa Levante - 5 días',
+        citaFechaHora: '2027-01-15T11:00',
+        citaLugar: 'Sala de juntas del Hogar',
+        estado: 'Confirmado viaje',
+        notas: 'Grupo muy participativo. Ya han cerrado plaza para el primer grupo de primavera.'
+      },
+      {
+        id: 'asoc-4',
+        zona: 'Campiña y Llanura',
+        agente: 'Comercial YoRural',
+        nombre: 'Ayuntamiento - Área de Tercera Edad',
+        tipo: 'Ayto. / Tercera Edad',
+        direccion: 'Plaza del Ayuntamiento, 1 · Motilla',
+        contacto: 'Elena Martín',
+        cargo: 'Técnica municipal',
+        telefono: '677 889 900',
+        email: 'terceraedad.motilla@ejemplo.es',
+        socios: 110,
+        viajesAnio: '2 al año',
+        epoca: 'Otoño y próxima temporada',
+        destinos: ['Cultural', 'Costa / Playa'],
+        fecha1: '2026-12-10',
+        fecha2: '',
+        acciones: ['Llamada'],
+        presupuestoDestino: 'Pendiente definir fechas',
+        citaFechaHora: '',
+        citaLugar: '',
+        estado: 'Próxima temporada',
+        notas: 'Nos piden retomar contacto en enero para planificar la programación anual.'
+      }
+    ];
+
+    // Carga inicial de zonas y asociaciones desde vuestro archivo Excel "Asoc zonas.xlsx"
+    // Columna 1 = Zona o población | Columna 3 = Nombre de la asociación
+    const EXCEL_ZONES_SEED = [
+      { zona: 'Zona Norte', nombre: 'Asociación Cultural La Solana Norte' },
+      { zona: 'Zona Sur', nombre: 'Hogar del Pensionista Mirador del Sur' },
+      { zona: 'Zona Este', nombre: 'Asociación de Jubilados Camino del Este' },
+      { zona: 'Zona Oeste', nombre: 'Centro de Mayores Valle Oeste' },
+      { zona: 'Zona Centro', nombre: 'Asociación Cultural Corazón Rural' }
+    ].map((seed, idx) => ({
+      id: `excel-seed-${idx + 1}`,
+      zona: seed.zona,
+      agente: 'YoRural Travel',
+      nombre: seed.nombre,
+      tipo: 'Hogar del Pensionista',
+      direccion: seed.zona,
+      contacto: '',
+      cargo: '',
+      telefono: '',
+      email: '',
+      socios: '',
+      viajesAnio: '',
+      epoca: '',
+      destinos: [],
+      fecha1: '',
+      fecha2: '',
+      acciones: [],
+      presupuestoDestino: '',
+      citaFechaHora: '',
+      citaLugar: '',
+      estado: 'Sin contactar',
+      notas: 'Cargado desde Asoc zonas.xlsx'
+    }));
+
+    /**
+     * Ordena la lista completa de asociaciones por zona/población y luego por nombre.
+     */
+    function sortByZone(list) {
+      return [...list].sort((a, b) => {
+        const zoneA = (a.zona || 'Sin zona').trim();
+        const zoneB = (b.zona || 'Sin zona').trim();
+        const byZone = zoneA.localeCompare(zoneB, 'es', { sensitivity: 'base' });
+        if (byZone !== 0) return byZone;
+        return (a.nombre || '').trim().localeCompare((b.nombre || '').trim(), 'es', { sensitivity: 'base' });
+      });
+    }
+
+    function cloneDefaultList() {
+      const base = [...EXCEL_ZONES_SEED, ...DEFAULT_ASSOCIATIONS];
+      return JSON.parse(JSON.stringify(base));
+    }
+
+    const LOCAL_STORAGE_KEY = 'yorural_travel_associations_v1';
+
+    function loadLocalAssociations() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return sortByZone(parsed);
+        }
+      } catch (err) {
+        console.warn('No se pudo leer localStorage:', err);
+      }
+      return null;
+    }
+
+    function saveLocalAssociations(list) {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
+      } catch (err) {
+        console.warn('No se pudo guardar en localStorage:', err);
+      }
+    }
+
+    // Estado en memoria ordenado por zonas (prioriza guardado local si existe)
+    let associations = [];
+    let filters = {
+      search: '',
+      zone: 'TODAS',
+      status: 'TODOS',
+      action: 'TODAS'
+    };
+
+    function ensureAssociationsLoaded() {
+      if (!Array.isArray(associations) || associations.length === 0) {
+        const stored = loadLocalAssociations();
+        associations = stored && stored.length > 0 ? stored : sortByZone(cloneDefaultList());
+      }
+      associations = sortByZone(associations);
+    }
+    let filters = {
+      search: '',
+      zone: 'TODAS',
+      status: 'TODOS',
+      action: 'TODAS'
+    };
+
+    // Estado de conexión y persistencia en la nube
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let cloudCollectionRef = null;
+    let hasSyncedInitialCloud = false;
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'yorural-travel-asociaciones';
+
+    function getAssociationDocRef(id) {
+      if (!db || !currentUser) return null;
+      return doc(db, 'artifacts', appId, 'public', 'data', 'asociaciones_yorural', id);
+    }
+
+    async function saveAssociationToCloud(record) {
+      associations = sortByZone(associations);
+      saveLocalAssociations(associations);
+      try {
+        if (!currentUser || !db) return;
+        const ref = getAssociationDocRef(record.id);
+        if (!ref) return;
+        await setDoc(ref, record, { merge: true });
+      } catch (err) {
+        console.error('Error guardando ficha en la nube:', err);
+        showToast('Guardado en el dispositivo; revisa la conexión a la nube', 'warning');
+      }
+    }
+
+    async function deleteAssociationFromCloud(id) {
+      associations = associations.filter((a) => a.id !== id);
+      saveLocalAssociations(associations);
+      try {
+        if (!currentUser || !db) return;
+        const ref = getAssociationDocRef(id);
+        if (!ref) return;
+        await deleteDoc(ref);
+      } catch (err) {
+        console.error('Error eliminando ficha en la nube:', err);
+        showToast('Eliminado del dispositivo; revisa la conexión a la nube', 'warning');
+      }
+    }
+
+    async function seedInitialCloudIfEmpty(snapshotDocs) {
+      if (snapshotDocs.length > 0 || hasSyncedInitialCloud) return;
+      hasSyncedInitialCloud = true;
+      const initialList = loadLocalAssociations() || sortByZone(cloneDefaultList());
+      associations = initialList;
+      saveLocalAssociations(initialList);
+      renderAll();
+      for (const item of initialList) {
+        await saveAssociationToCloud(item);
+      }
+    }
+
+    function initCloudPersistence() {
+      const sdk = window.__YORURAL_CLOUD__;
+      if (!sdk || typeof __firebase_config === 'undefined' || !__firebase_config) {
+        const statusEl = document.getElementById('cloudStatusText');
+        if (statusEl) {
+          statusEl.innerHTML =
+            'Guardado automático activo en este navegador y dispositivo para <strong>Asociaciones Viajes YoRural Travel</strong>. No necesitas cargar el Excel cada vez, y puedes usar <strong>Exportar Excel</strong> para compartir con el equipo.';
+        }
+        return;
+      }
+
+      try {
+        const firebaseConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        const app = sdk.initializeApp(firebaseConfig);
+        auth = sdk.getAuth(app);
+        db = sdk.getFirestore(app);
+
+        const startAuthAndListen = async () => {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await sdk.signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await sdk.signInAnonymously(auth);
+          }
+
+          currentUser = auth.currentUser;
+          if (!currentUser) return;
+
+          const statusEl = document.getElementById('cloudStatusText');
+          if (statusEl) {
+            statusEl.innerHTML =
+              'Guardado automático activo en la nube para <strong>Asociaciones Viajes YoRural Travel</strong>. Los cambios se conservan al cerrar o recargar y se comparten con el equipo.';
+          }
+
+          cloudCollectionRef = sdk.collection(db, 'artifacts', appId, 'public', 'data', 'asociaciones_yorural');
+
+          sdk.onSnapshot(
+            cloudCollectionRef,
+            async (snap) => {
+              const docsList = [];
+              snap.forEach((d) => {
+                docsList.push({ id: d.id, ...d.data() });
+              });
+
+              if (docsList.length === 0 && !hasSyncedInitialCloud) {
+                await seedInitialCloudIfEmpty([]);
+                return;
+              }
+
+              hasSyncedInitialCloud = true;
+              associations = sortByZone(docsList);
+              saveLocalAssociations(associations);
+              renderAll();
+            },
+            (err) => {
+              console.error('Error escuchando cambios en la nube:', err);
+            }
+          );
+        };
+
+        startAuthAndListen().catch((err) => {
+          console.error('Error de autenticación en la nube:', err);
+        });
+      } catch (err) {
+        console.error('Error inicializando la nube:', err);
+      }
+    }
+
+    if (window.__YORURAL_CLOUD__) {
+      initCloudPersistence();
+    } else {
+      window.addEventListener('yorural-cloud-ready', initCloudPersistence, { once: true });
+    }
+
+    // Referencias a elementos del DOM
+    const zonesContainer = document.getElementById('zonesContainer');
+    const emptyState = document.getElementById('emptyState');
+    const zoneFilter = document.getElementById('zoneFilter');
+    const zoneTabs = document.getElementById('zoneTabs');
+    const statusFilter = document.getElementById('statusFilter');
+    const actionFilter = document.getElementById('actionFilter');
+    const searchInput = document.getElementById('searchInput');
+    const modal = document.getElementById('associationModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const associationForm = document.getElementById('associationForm');
+
+    /**
+     * Escapa texto HTML para evitar inyección en plantillas.
+     */
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * Muestra un aviso flotante discreto en pantalla.
+     */
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const palette =
+        type === 'error'
+          ? 'bg-red-600 text-white'
+          : type === 'warning'
+          ? 'bg-amber-600 text-white'
+          : 'bg-slate-900 text-white border border-emerald-500/40';
+
+      toast.className = `pointer-events-auto rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold shadow-xl transition-all duration-300 ${palette}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    /**
+     * Obtiene la lista ordenada de zonas existentes.
+     */
+    function getUniqueZones() {
+      const set = new Set();
+      associations.forEach((a) => {
+        const z = (a.zona || 'Sin zona').trim();
+        set.add(z || 'Sin zona');
+      });
+      return Array.from(set).sort((a, b) => a.localeCompare(b, 'es'));
+    }
+
+    /**
+     * Actualiza el selector desplegable de zonas y las pestañas rápidas.
+     */
+    function renderZoneControls() {
+      const zones = getUniqueZones();
+      const currentZone = filters.zone;
+
+      zoneFilter.innerHTML = `<option value="TODAS">Todas las zonas (${associations.length})</option>`;
+      zones.forEach((z) => {
+        const count = associations.filter((a) => (a.zona || 'Sin zona').trim() === z).length;
+        const opt = document.createElement('option');
+        opt.value = z;
+        opt.textContent = `${z} (${count})`;
+        if (z === currentZone) opt.selected = true;
+        zoneFilter.appendChild(opt);
+      });
+
+      zoneTabs.innerHTML = '';
+      zoneTabs.appendChild(createZoneTabButton('TODAS', `Todas (${associations.length})`));
+      zones.forEach((z) => {
+        const count = associations.filter((a) => (a.zona || 'Sin zona').trim() === z).length;
+        zoneTabs.appendChild(createZoneTabButton(z, `${z} · ${count}`));
+      });
+    }
+
+    function createZoneTabButton(zoneValue, label) {
+      const btn = document.createElement('button');
+      const active = filters.zone === zoneValue;
+      btn.type = 'button';
+      btn.textContent = label;
+      btn.className = active
+        ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white shadow-xs whitespace-nowrap transition cursor-pointer'
+        : 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 whitespace-nowrap transition cursor-pointer';
+      btn.addEventListener('click', () => {
+        filters.zone = zoneValue;
+        zoneFilter.value = zoneValue;
+        renderAll();
+      });
+      return btn;
+    }
+
+    /**
+     * Actualiza los contadores del panel superior.
+     */
+    function renderStats() {
+      const zones = getUniqueZones();
+      const contacted = associations.filter(
+        (a) => (a.acciones && a.acciones.length > 0) || a.fecha1 || a.fecha2
+      ).length;
+      const meetings = associations.filter((a) => Boolean(a.citaFechaHora)).length;
+      const interested = associations.filter((a) => a.estado === 'Interesado').length;
+      const confirmed = associations.filter((a) => a.estado === 'Confirmado viaje').length;
+
+      document.getElementById('statTotal').textContent = associations.length;
+      document.getElementById('statZones').textContent = zones.length;
+      document.getElementById('statContacted').textContent = contacted;
+      document.getElementById('statMeetings').textContent = meetings;
+      document.getElementById('statInterested').textContent = interested;
+      document.getElementById('statConfirmed').textContent = confirmed;
+    }
+
+    /**
+     * Filtra las asociaciones según búsqueda, zona, estado y acción.
+     */
+    function getFilteredAssociations() {
+      const q = filters.search.trim().toLowerCase();
+
+      return associations.filter((item) => {
+        const zona = (item.zona || 'Sin zona').trim();
+        if (filters.zone !== 'TODAS' && zona !== filters.zone) return false;
+        if (filters.status !== 'TODOS' && (item.estado || 'Sin contactar') !== filters.status) return false;
+
+        if (filters.action !== 'TODAS') {
+          if (filters.action === 'Con cita') {
+            if (!item.citaFechaHora) return false;
+          } else {
+            const acciones = Array.isArray(item.acciones) ? item.acciones : [];
+            if (!acciones.includes(filters.action)) return false;
+          }
+        }
+
+        if (q) {
+          const haystack = [
+            item.nombre,
+            item.zona,
+            item.direccion,
+            item.contacto,
+            item.cargo,
+            item.telefono,
+            item.email,
+            item.tipo,
+            item.notas,
+            item.presupuestoDestino
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+
+        return true;
+      });
+    }
+
+    /**
+     * Devuelve clases de color según el estado de captación.
+     */
+    function getStatusBadgeClass(status) {
+      switch (status) {
+        case 'Confirmado viaje':
+          return 'bg-emerald-100 text-emerald-800 border-emerald-300';
+        case 'Interesado':
+          return 'bg-amber-100 text-amber-800 border-amber-300';
+        case 'Pendiente decidir':
+          return 'bg-sky-100 text-sky-800 border-sky-300';
+        case 'Próxima temporada':
+          return 'bg-orange-100 text-orange-800 border-orange-300';
+        default:
+          return 'bg-slate-100 text-slate-700 border-slate-300';
+      }
+    }
+
+    /**
+     * Formatea fecha y hora para mostrar de forma legible en español.
+     */
+    function formatDateTimeEs(dtStr) {
+      if (!dtStr) return '';
+      const d = new Date(dtStr);
+      if (Number.isNaN(d.getTime())) return dtStr;
+      return d.toLocaleString('es-ES', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function formatDateEs(dateStr) {
+      if (!dateStr) return '—';
+      const parts = dateStr.split('-');
+      if (parts.length === 3) {
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+      return dateStr;
+    }
+
+    /**
+     * Renderiza las secciones por zona y cada ficha editable.
+     */
+    function renderZonesAndCards() {
+      const filtered = getFilteredAssociations();
+      zonesContainer.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      // Agrupar resultados por zona manteniendo orden alfabético
+      const grouped = new Map();
+      filtered.forEach((item) => {
+        const z = (item.zona || 'Sin zona').trim() || 'Sin zona';
+        if (!grouped.has(z)) grouped.set(z, []);
+        grouped.get(z).push(item);
+      });
+
+      const sortedZones = Array.from(grouped.keys()).sort((a, b) => a.localeCompare(b, 'es'));
+
+      sortedZones.forEach((zoneName) => {
+        // Ordenar alfabéticamente las asociaciones dentro de cada zona
+        const items = [...grouped.get(zoneName)].sort((a, b) =>
+          (a.nombre || '').localeCompare(b.nombre || '', 'es')
+        );
+        const section = document.createElement('div');
+        section.className = 'space-y-4';
+
+        // Cabecera de la zona
+        section.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-xs">
+            <div class="flex items-center gap-3">
+              <span class="w-3 h-8 rounded-full accent-bar shrink-0"></span>
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900">Zona: ${escapeHtml(zoneName)}</h2>
+                <p class="text-xs text-slate-500">${items.length} ${items.length === 1 ? 'asociación registrada' : 'asociaciones registradas'}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              data-add-in-zone="${escapeHtml(zoneName)}"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition cursor-pointer"
+            >
+              + Añadir en esta zona
+            </button>
+          </div>
+        `;
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5';
+
+        items.forEach((assoc) => {
+          grid.appendChild(createAssociationCard(assoc));
+        });
+
+        section.appendChild(grid);
+        zonesContainer.appendChild(section);
+      });
+
+      // Asignar eventos a botones "+ Añadir en esta zona"
+      zonesContainer.querySelectorAll('[data-add-in-zone]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openModal(null, btn.getAttribute('data-add-in-zone'));
+        });
+      });
+    }
+
+    /**
+     * Construye una ficha editable de asociación con interruptores rápidos de acción (Llamada, Email, Visita, Presupuesto),
+     * cambio directo de estado, edición completa y botones de calendario para recibir avisos en el móvil.
+     */
+    function createAssociationCard(assoc) {
+      const card = document.createElement('article');
+      card.className = 'bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col justify-between';
+
+      const acciones = Array.isArray(assoc.acciones) ? assoc.acciones : [];
+      const destinos = Array.isArray(assoc.destinos) ? assoc.destinos : [];
+      const allActions = ['Llamada', 'Email', 'Visita', 'Presupuesto'];
+
+      const actionButtonsHtml = allActions
+        .map((act) => {
+          const active = acciones.includes(act);
+          return `
+            <button
+              type="button"
+              data-toggle-action="${escapeHtml(assoc.id)}"
+              data-action-name="${escapeHtml(act)}"
+              class="px-2.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center gap-1 ${
+                active
+                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
+                  : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+              }"
+            >
+              <span>${active ? '✓' : '+'}</span>
+              <span>${escapeHtml(act)}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      const destinosHtml =
+        destinos.length > 0
+          ? destinos
+              .map(
+                (d) =>
+                  `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">${escapeHtml(d)}</span>`
+              )
+              .join('')
+          : `<span class="text-xs text-slate-400">Sin destinos marcados</span>`;
+
+      const hasMeeting = Boolean(assoc.citaFechaHora);
+      const googleCalUrl = hasMeeting ? buildGoogleCalendarUrl(assoc) : '#';
+
+      card.innerHTML = `
+        <div>
+          <!-- Franja superior con el nombre de la asociación a lo largo de toda la ficha -->
+          <div class="px-5 py-4 bg-slate-50/90 border-b border-slate-200/80 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-900 text-white">
+                  ${escapeHtml(assoc.tipo || 'Entidad')}
+                </span>
+                ${assoc.agente ? `<span class="text-xs font-medium text-slate-500">Agente: ${escapeHtml(assoc.agente)}</span>` : ''}
+              </div>
+
+              <!-- Selector rápido de estado editable en la misma ficha -->
+              <select
+                data-status-select="${escapeHtml(assoc.id)}"
+                aria-label="Cambiar estado de ${escapeHtml(assoc.nombre)}"
+                class="text-xs font-bold rounded-xl border px-3 py-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500 ${getStatusBadgeClass(assoc.estado)}"
+              >
+                <option value="Sin contactar" ${assoc.estado === 'Sin contactar' ? 'selected' : ''}>Sin contactar</option>
+                <option value="Interesado" ${assoc.estado === 'Interesado' ? 'selected' : ''}>Interesado</option>
+                <option value="Pendiente decidir" ${assoc.estado === 'Pendiente decidir' ? 'selected' : ''}>Pendiente decidir</option>
+                <option value="Confirmado viaje" ${assoc.estado === 'Confirmado viaje' ? 'selected' : ''}>Confirmado viaje</option>
+                <option value="Próxima temporada" ${assoc.estado === 'Próxima temporada' ? 'selected' : ''}>Próxima temporada</option>
+              </select>
+            </div>
+
+            <div class="w-full">
+              <h3 class="w-full text-base sm:text-lg font-extrabold text-slate-900 leading-snug break-words">
+                ${escapeHtml(assoc.nombre)}
+              </h3>
+              <p class="w-full text-xs text-slate-600 mt-0.5 break-words">
+                ${escapeHtml(assoc.direccion || 'Dirección no indicada')}
+              </p>
+            </div>
+          </div>
+
+          <!-- Datos de contacto y grupo -->
+          <div class="p-5 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+              <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                <span class="text-[11px] font-semibold text-slate-400 block">Contacto</span>
+                <span class="font-semibold text-slate-800">${escapeHtml(assoc.contacto || '—')}</span>
+                ${assoc.cargo ? `<span class="text-xs text-slate-500 block">${escapeHtml(assoc.cargo)}</span>` : ''}
+              </div>
+              <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                <span class="text-[11px] font-semibold text-slate-400 block">Teléfono / Email</span>
+                ${
+                  assoc.telefono
+                    ? `<a href="tel:${escapeHtml(assoc.telefono.replace(/\s+/g, ''))}" class="font-bold text-emerald-700 hover:underline block">${escapeHtml(assoc.telefono)}</a>`
+                    : `<span class="text-slate-400 block">Sin teléfono</span>`
+                }
+                ${
+                  assoc.email
+                    ? `<a href="mailto:${escapeHtml(assoc.email)}" class="text-xs text-sky-700 hover:underline break-all block">${escapeHtml(assoc.email)}</a>`
+                    : `<span class="text-xs text-slate-400 block">Sin email</span>`
+                }
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center bg-emerald-50/50 rounded-2xl p-2.5 border border-emerald-100">
+              <div>
+                <span class="text-[11px] text-slate-500 block">Socios aprox.</span>
+                <span class="text-sm font-extrabold text-slate-900">${assoc.socios ? escapeHtml(assoc.socios) : '—'}</span>
+              </div>
+              <div>
+                <span class="text-[11px] text-slate-500 block">Viajes / año</span>
+                <span class="text-xs sm:text-sm font-bold text-slate-800">${escapeHtml(assoc.viajesAnio || '—')}</span>
+              </div>
+              <div>
+                <span class="text-[11px] text-slate-500 block">Época</span>
+                <span class="text-xs sm:text-sm font-bold text-slate-800">${escapeHtml(assoc.epoca || '—')}</span>
+              </div>
+            </div>
+
+            <!-- Destinos de interés -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-semibold text-slate-500 mr-1">Interés:</span>
+              ${destinosHtml}
+            </div>
+
+            <!-- Acciones rápidas: Llamada, Email, Visita, Presupuesto -->
+            <div class="space-y-2 pt-1">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                <span class="font-bold text-slate-700">Seguimiento realizado:</span>
+                <span>1º contacto: <strong>${formatDateEs(assoc.fecha1)}</strong> · 2º: <strong>${formatDateEs(assoc.fecha2)}</strong></span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${actionButtonsHtml}
+              </div>
+              ${
+                assoc.presupuestoDestino
+                  ? `<p class="text-xs text-slate-700 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/70"><strong>Presupuesto / Destino:</strong> ${escapeHtml(assoc.presupuestoDestino)}</p>`
+                  : ''
+              }
+            </div>
+
+            <!-- Bloque de cita / reunión y vinculación al calendario del móvil -->
+            <div class="rounded-2xl p-3 border ${hasMeeting ? 'bg-orange-50/80 border-orange-200' : 'bg-slate-50 border-slate-200/80'}">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider ${hasMeeting ? 'text-orange-800' : 'text-slate-500'} block">
+                    ${hasMeeting ? 'Cita / Reunión programada' : 'Sin cita programada'}
+                  </span>
+                  ${
+                    hasMeeting
+                      ? `<p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">${escapeHtml(formatDateTimeEs(assoc.citaFechaHora))}</p>
+                         <p class="text-xs text-slate-600">${escapeHtml(assoc.citaLugar || 'Lugar por concretar')}</p>`
+                      : `<p class="text-xs text-slate-500 mt-0.5">Edita la ficha para fijar fecha y recibir aviso en el móvil.</p>`
+                  }
+                </div>
+
+                ${
+                  hasMeeting
+                    ? `<div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          data-download-ics="${escapeHtml(assoc.id)}"
+                          class="px-3 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold shadow-2xs transition cursor-pointer"
+                          title="Descarga archivo .ics para iPhone, Android, Outlook o Apple Calendar"
+                        >
+                          Calendario (.ics)
+                        </button>
+                        <a
+                          href="${googleCalUrl}"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow-2xs transition"
+                          title="Abrir directamente en Google Calendar"
+                        >
+                          Google Cal
+                        </a>
+                      </div>`
+                    : ''
+                }
+              </div>
+            </div>
+
+            <!-- Notas de seguimiento -->
+            ${
+              assoc.notas
+                ? `<p class="text-xs text-slate-600 italic border-l-2 border-emerald-500 pl-3">${escapeHtml(assoc.notas)}</p>`
+                : ''
+            }
+          </div>
+        </div>
+
+        <!-- Pie de ficha con acciones de editar o eliminar -->
+        <div class="px-5 py-3 bg-slate-50 border-t border-slate-200/80 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            data-edit-id="${escapeHtml(assoc.id)}"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer"
+          >
+            Editar ficha completa
+          </button>
+          <button
+            type="button"
+            data-delete-id="${escapeHtml(assoc.id)}"
+            class="px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 transition cursor-pointer"
+          >
+            Eliminar
+          </button>
+        </div>
+      `;
+
+      // Evento: cambiar estado al instante desde la tarjeta
+      const sel = card.querySelector('[data-status-select]');
+      sel.addEventListener('change', (e) => {
+        const target = associations.find((a) => a.id === assoc.id);
+        if (target) {
+          target.estado = e.target.value;
+          saveAssociationToCloud(target);
+          renderAll();
+          showToast(`Estado actualizado a "${target.estado}"`);
+        }
+      });
+
+      // Evento: alternar llamada / email / visita / presupuesto al instante
+      card.querySelectorAll('[data-toggle-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const actName = btn.getAttribute('data-action-name');
+          const target = associations.find((a) => a.id === assoc.id);
+          if (!target) return;
+          if (!Array.isArray(target.acciones)) target.acciones = [];
+          const idx = target.acciones.indexOf(actName);
+          if (idx >= 0) {
+            target.acciones.splice(idx, 1);
+            showToast(`Marcado "${actName}" como pendiente en ${target.nombre}`, 'warning');
+          } else {
+            target.acciones.push(actName);
+            // Si no había fecha de primer contacto, sugerir hoy
+            if (!target.fecha1) {
+              target.fecha1 = new Date().toISOString().slice(0, 10);
+            }
+            showToast(`Registrado "${actName}" en ${target.nombre}`);
+          }
+          saveAssociationToCloud(target);
+          renderAll();
+        });
+      });
+
+      // Evento: descargar .ics de esa cita
+      const icsBtn = card.querySelector('[data-download-ics]');
+      if (icsBtn) {
+        icsBtn.addEventListener('click', () => {
+          downloadCalendarIcs([assoc], `cita-${slugify(assoc.nombre)}.ics`);
+          showToast('Archivo de calendario (.ics) listo para abrir en tu móvil');
+        });
+      }
+
+      // Evento: abrir modal para editar ficha completa
+      card.querySelector('[data-edit-id]').addEventListener('click', () => {
+        openModal(assoc);
+      });
+
+      // Evento: eliminar ficha
+      card.querySelector('[data-delete-id]').addEventListener('click', () => {
+        deleteAssociationFromCloud(assoc.id);
+        renderAll();
+        showToast('Ficha eliminada', 'warning');
+      });
+
+      return card;
+    }
+
+    function slugify(text) {
+      return (text || 'cita')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '');
+    }
+
+    /**
+     * Construye enlace directo de Google Calendar para añadir la cita con aviso en el móvil.
+     */
+    function buildGoogleCalendarUrl(assoc) {
+      const start = new Date(assoc.citaFechaHora);
+      if (Number.isNaN(start.getTime())) return '#';
+      const end = new Date(start.getTime() + 60 * 60 * 1000); // 1 hora por defecto
+
+      const fmt = (d) => {
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+      };
+
+      const title = encodeURIComponent(`YoRural Travel: ${assoc.nombre} (${assoc.zona || 'Zona'})`);
+      const details = encodeURIComponent(
+        `Contacto: ${assoc.contacto || '-'} | Tel: ${assoc.telefono || '-'} | Estado: ${assoc.estado || '-'}\nNotas: ${assoc.notas || ''}`
+      );
+      const location = encodeURIComponent(assoc.citaLugar || assoc.direccion || '');
+
+      return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${fmt(start)}/${fmt(end)}&details=${details}&location=${location}`;
+    }
+
+    /**
+     * Genera y descarga un archivo .ics compatible con iPhone (Calendario), Android, Outlook y aplicaciones de calendario.
+     * Incluye alarma (VALARM) 30 minutos antes para que avise en el teléfono.
+     */
+    function downloadCalendarIcs(itemsWithMeetings, filename) {
+      const validItems = itemsWithMeetings.filter((a) => {
+        if (!a.citaFechaHora) return false;
+        const d = new Date(a.citaFechaHora);
+        return !Number.isNaN(d.getTime());
+      });
+
+      if (validItems.length === 0) {
+        showToast('No hay citas con fecha y hora programada para exportar al calendario', 'warning');
+        return;
+      }
+
+      const pad = (n) => String(n).padStart(2, '0');
+      const toLocalIcs = (d) =>
+        `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+
+      const escapeIcs = (str) =>
+        String(str || '')
+          .replace(/\\/g, '\\\\')
+          .replace(/\n/g, '\\n')
+          .replace(/,/g, '\\,')
+          .replace(/;/g, '\\;');
+
+      const nowStamp = toLocalIcs(new Date());
+      const events = validItems
+        .map((a, idx) => {
+          const start = new Date(a.citaFechaHora);
+          const end = new Date(start.getTime() + 60 * 60 * 1000);
+          const summary = `YoRural Travel: ${a.nombre} (${a.zona || 'Sin zona'})`;
+          const desc = [
+            `Asociación: ${a.nombre}`,
+            `Zona: ${a.zona || '-'}`,
+            `Contacto: ${a.contacto || '-'} (${a.cargo || '-'})`,
+            `Teléfono: ${a.telefono || '-'}`,
+            `Estado: ${a.estado || '-'}`,
+            a.notas ? `Notas: ${a.notas}` : ''
+          ]
+            .filter(Boolean)
+            .join('\n');
+
+          return [
+            'BEGIN:VEVENT',
+            `UID:yorural-${a.id || idx}-${start.getTime()}@yoruraltravel.es`,
+            `DTSTAMP:${nowStamp}`,
+            `DTSTART:${toLocalIcs(start)}`,
+            `DTEND:${toLocalIcs(end)}`,
+            `SUMMARY:${escapeIcs(summary)}`,
+            `LOCATION:${escapeIcs(a.citaLugar || a.direccion || '')}`,
+            `DESCRIPTION:${escapeIcs(desc)}`,
+            'BEGIN:VALARM',
+            'TRIGGER:-PT30M',
+            'ACTION:DISPLAY',
+            `DESCRIPTION:${escapeIcs('Cita con asociación: ' + a.nombre)}`,
+            'END:VALARM',
+            'END:VEVENT'
+          ].join('\r\n');
+        })
+        .join('\r\n');
+
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Viajes YoRural Travel//Agenda Asociaciones//ES',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        events,
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    /**
+     * Abre el modal para crear una nueva ficha o editar una existente.
+     */
+    function openModal(assoc = null, defaultZone = '') {
+      associationForm.reset();
+      document.querySelectorAll('input[name="destinos"]').forEach((cb) => (cb.checked = false));
+      document.querySelectorAll('input[name="acciones"]').forEach((cb) => (cb.checked = false));
+
+      if (assoc) {
+        modalTitle.textContent = `Editar ficha: ${assoc.nombre}`;
+        document.getElementById('assocId').value = assoc.id;
+        document.getElementById('assocZone').value = assoc.zona || '';
+        document.getElementById('assocAgent').value = assoc.agente || '';
+        document.getElementById('assocStatus').value = assoc.estado || 'Sin contactar';
+        document.getElementById('assocName').value = assoc.nombre || '';
+        document.getElementById('assocType').value = assoc.tipo || 'Hogar del Pensionista';
+        document.getElementById('assocAddress').value = assoc.direccion || '';
+        document.getElementById('assocContact').value = assoc.contacto || '';
+        document.getElementById('assocRole').value = assoc.cargo || '';
+        document.getElementById('assocPhone').value = assoc.telefono || '';
+        document.getElementById('assocEmail').value = assoc.email || '';
+        document.getElementById('assocMembers').value = assoc.socios || '';
+        document.getElementById('assocTripsYear').value = assoc.viajesAnio || '';
+        document.getElementById('assocSeason').value = assoc.epoca || '';
+        document.getElementById('assocFirstDate').value = assoc.fecha1 || '';
+        document.getElementById('assocSecondDate').value = assoc.fecha2 || '';
+        document.getElementById('assocBudgetQuote').value = assoc.presupuestoDestino || '';
+        document.getElementById('assocMeetingDateTime').value = assoc.citaFechaHora || '';
+        document.getElementById('assocMeetingPlace').value = assoc.citaLugar || '';
+        document.getElementById('assocNotes').value = assoc.notas || '';
+
+        (assoc.destinos || []).forEach((d) => {
+          const el = document.querySelector(`input[name="destinos"][value="${CSS.escape(d)}"]`);
+          if (el) el.checked = true;
+        });
+
+        (assoc.acciones || []).forEach((act) => {
+          const el = document.querySelector(`input[name="acciones"][value="${CSS.escape(act)}"]`);
+          if (el) el.checked = true;
+        });
+      } else {
+        modalTitle.textContent = 'Nueva ficha de asociación';
+        document.getElementById('assocId').value = '';
+        document.getElementById('assocZone').value =
+          defaultZone || (filters.zone !== 'TODAS' ? filters.zone : '');
+        document.getElementById('assocStatus').value = 'Sin contactar';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('assocName').focus();
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /**
+     * Guarda el formulario del modal en el estado en memoria.
+     */
+    associationForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const idVal = document.getElementById('assocId').value.trim();
+      const destinos = Array.from(document.querySelectorAll('input[name="destinos"]:checked')).map((el) => el.value);
+      const acciones = Array.from(document.querySelectorAll('input[name="acciones"]:checked')).map((el) => el.value);
+
+      const record = {
+        id: idVal || `asoc-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        zona: document.getElementById('assocZone').value.trim() || 'Sin zona',
+        agente: document.getElementById('assocAgent').value.trim(),
+        estado: document.getElementById('assocStatus').value,
+        nombre: document.getElementById('assocName').value.trim(),
+        tipo: document.getElementById('assocType').value,
+        direccion: document.getElementById('assocAddress').value.trim(),
+        contacto: document.getElementById('assocContact').value.trim(),
+        cargo: document.getElementById('assocRole').value.trim(),
+        telefono: document.getElementById('assocPhone').value.trim(),
+        email: document.getElementById('assocEmail').value.trim(),
+        socios: document.getElementById('assocMembers').value ? Number(document.getElementById('assocMembers').value) : '',
+        viajesAnio: document.getElementById('assocTripsYear').value.trim(),
+        epoca: document.getElementById('assocSeason').value.trim(),
+        destinos,
+        fecha1: document.getElementById('assocFirstDate').value,
+        fecha2: document.getElementById('assocSecondDate').value,
+        acciones,
+        presupuestoDestino: document.getElementById('assocBudgetQuote').value.trim(),
+        citaFechaHora: document.getElementById('assocMeetingDateTime').value,
+        citaLugar: document.getElementById('assocMeetingPlace').value.trim(),
+        notas: document.getElementById('assocNotes').value.trim()
+      };
+
+      const existingIdx = associations.findIndex((a) => a.id === record.id);
+      if (existingIdx >= 0) {
+        associations[existingIdx] = record;
+        showToast(`Ficha de "${record.nombre}" actualizada`);
+      } else {
+        associations.unshift(record);
+        showToast(`Nueva asociación "${record.nombre}" añadida`);
+      }
+
+      associations = sortByZone(associations);
+      saveAssociationToCloud(record);
+      closeModal();
+      renderAll();
+    });
+
+    /**
+     * Importa datos desde un archivo Excel (.xlsx, .xls) o CSV:
+     * - Primera columna (índice 0): Zona o población
+     * - Tercera columna (índice 2): Nombre de la asociación
+     */
+    document.getElementById('excelFileInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      if (typeof XLSX === 'undefined') {
+        showToast('La librería de Excel aún se está cargando. Inténtalo en un segundo.', 'warning');
+        e.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        try {
+          const data = new Uint8Array(evt.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const imported = [];
+
+          workbook.SheetNames.forEach((sheetName) => {
+            const ws = workbook.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+
+            rows.forEach((row, idx) => {
+              // Extraer valores por posición de columna:
+              // Columna 1 (índice 0) = Zona o población
+              // Columna 3 (índice 2) = Nombre de la asociación
+              const columnValues = Object.values(row);
+              const firstColValue =
+                columnValues.length > 0 && String(columnValues[0] ?? '').trim() !== ''
+                  ? String(columnValues[0]).trim()
+                  : '';
+              const thirdColValue =
+                columnValues.length > 2 && String(columnValues[2] ?? '').trim() !== ''
+                  ? String(columnValues[2]).trim()
+                  : '';
+
+              // Normalizar claves para buscar coincidencias en columnas adicionales
+              const normalized = {};
+              Object.keys(row).forEach((k) => {
+                normalized[k.trim().toLowerCase()] = row[k];
+              });
+
+              const pick = (keys) => {
+                for (const key of keys) {
+                  if (normalized[key] !== undefined && String(normalized[key]).trim() !== '') {
+                    return String(normalized[key]).trim();
+                  }
+                  const foundKey = Object.keys(normalized).find((nk) => nk.includes(key));
+                  if (foundKey && String(normalized[foundKey]).trim() !== '') {
+                    return String(normalized[foundKey]).trim();
+                  }
+                }
+                return '';
+              };
+
+              const nombre =
+                thirdColValue ||
+                pick(['asociacion', 'asociación', 'nombre', 'entidad', 'centro', 'grupo']);
+              const zona =
+                firstColValue ||
+                pick(['zona', 'provincia', 'comarca', 'region', 'región', 'poblacion', 'población', 'localidad']) ||
+                sheetName ||
+                'Sin zona';
+              const telefono = pick(['telefono', 'teléfono', 'movil', 'móvil', 'tfno', 'tel']);
+              const email = pick(['email', 'correo', 'e-mail', 'mail']);
+              const contacto = pick(['contacto', 'persona', 'presidente', 'responsable']);
+              const direccion =
+                pick(['direccion', 'dirección', 'localidad', 'poblacion', 'población', 'municipio']) || firstColValue;
+              const notas = pick(['notas', 'observaciones', 'seguimiento', 'comentarios']);
+
+              // Saltar filas totalmente vacías
+              if (!nombre && !telefono && !email && !contacto && !direccion) return;
+
+              const accionesTexto = pick(['accion', 'acción', 'acciones', 'llamada', 'email', 'seguimiento']).toLowerCase();
+              const acciones = [];
+              if (accionesTexto.includes('llam')) acciones.push('Llamada');
+              if (accionesTexto.includes('mail') || accionesTexto.includes('correo')) acciones.push('Email');
+              if (accionesTexto.includes('visit')) acciones.push('Visita');
+              if (accionesTexto.includes('presup')) acciones.push('Presupuesto');
+
+              const estadoRaw = pick(['estado', 'situacion', 'situación']);
+              const estado = estadoRaw || (acciones.length > 0 ? 'Interesado' : 'Sin contactar');
+
+              imported.push({
+                id: `imp-${Date.now()}-${sheetName}-${idx}`,
+                zona,
+                agente: pick(['agente', 'comercial']),
+                nombre: nombre || `Asociación (${zona} ${idx + 1})`,
+                tipo: pick(['tipo', 'categoria', 'categoría']) || 'Hogar del Pensionista',
+                direccion,
+                contacto,
+                cargo: pick(['cargo']),
+                telefono,
+                email,
+                socios: pick(['socios', 'nº socios', 'num socios', 'miembros']),
+                viajesAnio: pick(['viajes', 'frecuencia']),
+                epoca: pick(['epoca', 'época', 'temporada']),
+                destinos: [],
+                fecha1: pick(['fecha 1', '1º contacto', 'primer contacto', 'fecha']),
+                fecha2: pick(['fecha 2', '2º contacto', 'segundo contacto']),
+                acciones,
+                presupuestoDestino: pick(['presupuesto', 'destino']),
+                citaFechaHora: '',
+                citaLugar: pick(['reunion', 'reunión', 'cita', 'lugar']),
+                estado,
+                notas
+              });
+            });
+          });
+
+          if (imported.length === 0) {
+            showToast('No se encontraron filas con datos reconocibles en el archivo', 'warning');
+          } else {
+            associations = sortByZone([...imported, ...associations]);
+            imported.forEach((item) => saveAssociationToCloud(item));
+            renderAll();
+            showToast(`Se cargaron ${imported.length} fichas desde "${file.name}" ordenadas por zona`);
+          }
+        } catch (err) {
+          console.error(err);
+          showToast('No se pudo leer el archivo Excel. Revisa el formato.', 'error');
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    /**
+     * Exporta todas las fichas actuales a un archivo Excel (.xlsx) organizado para compartir con la empresa.
+     */
+    document.getElementById('btnExportExcel').addEventListener('click', () => {
+      if (typeof XLSX === 'undefined') {
+        showToast('La librería de Excel aún se está cargando. Inténtalo en un segundo.', 'warning');
+        return;
+      }
+
+      if (associations.length === 0) {
+        showToast('No hay asociaciones para exportar', 'warning');
+        return;
+      }
+
+      const rows = associations.map((a) => ({
+        'Zona / Provincia': a.zona || '',
+        'Agente': a.agente || '',
+        'Nombre Asociación / Centro': a.nombre || '',
+        'Tipo': a.tipo || '',
+        'Dirección / Localidad': a.direccion || '',
+        'Persona de Contacto': a.contacto || '',
+        'Cargo': a.cargo || '',
+        'Teléfono': a.telefono || '',
+        'Email': a.email || '',
+        'Nº Socios Aprox.': a.socios || '',
+        'Viajes / Año': a.viajesAnio || '',
+        'Época Preferida': a.epoca || '',
+        'Destinos de Interés': (a.destinos || []).join(', '),
+        'Acciones Realizadas': (a.acciones || []).join(', '),
+        'Fecha 1º Contacto': a.fecha1 || '',
+        'Fecha 2º Contacto': a.fecha2 || '',
+        'Presupuesto / Destino': a.presupuestoDestino || '',
+        'Cita Programada': a.citaFechaHora ? formatDateTimeEs(a.citaFechaHora) : '',
+        'Lugar de Cita': a.citaLugar || '',
+        'Estado': a.estado || '',
+        'Notas de Seguimiento': a.notas || ''
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Asociaciones YoRural');
+
+      // Crear también una hoja resumida por zonas
+      const zoneSummary = getUniqueZones().map((z) => {
+        const list = associations.filter((item) => (item.zona || 'Sin zona').trim() === z);
+        return {
+          'Zona': z,
+          'Total Asociaciones': list.length,
+          'Contactadas': list.filter((x) => (x.acciones && x.acciones.length > 0) || x.fecha1).length,
+          'Con Cita': list.filter((x) => Boolean(x.citaFechaHora)).length,
+          'Confirmadas': list.filter((x) => x.estado === 'Confirmado viaje').length
+        };
+      });
+      const wsSummary = XLSX.utils.json_to_sheet(zoneSummary);
+      XLSX.utils.book_append_sheet(wb, wsSummary, 'Resumen por Zonas');
+
+      XLSX.writeFile(wb, 'Asociaciones_Viajes_YoRural_Travel.xlsx');
+      showToast('Archivo Excel exportado correctamente');
+    });
+
+    // Descargar todas las citas programadas en un único archivo .ics
+    document.getElementById('btnDownloadAllCalendar').addEventListener('click', () => {
+      downloadCalendarIcs(associations, 'Citas_Viajes_YoRural_Travel.ics');
+    });
+
+    // Descargar copia completa de la aplicación (.HTML) con los datos guardados
+    document.getElementById('btnDownloadSelfApp').addEventListener('click', () => {
+      try {
+        ensureAssociationsLoaded();
+        saveLocalAssociations(associations);
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'asociaciones-yorural-travel.html';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('App de Asociaciones descargada (.HTML) con los datos guardados');
+      } catch (err) {
+        console.error('Error al descargar la app:', err);
+        showToast('No se pudo generar el archivo .HTML', 'error');
+      }
+    });
+
+    // Restaurar fichas de ejemplo
+    document.getElementById('btnResetSample').addEventListener('click', () => {
+      const restored = sortByZone(cloneDefaultList());
+      associations = restored;
+      saveLocalAssociations(restored);
+      restored.forEach((item) => saveAssociationToCloud(item));
+      filters = { search: '', zone: 'TODAS', status: 'TODOS', action: 'TODAS' };
+      searchInput.value = '';
+      statusFilter.value = 'TODOS';
+      actionFilter.value = 'TODAS';
+      renderAll();
+      showToast('Se restauraron las zonas del Excel y fichas de ejemplo ordenadas por zona');
+    });
+
+    // Limpiar filtros
+    document.getElementById('btnClearFilters').addEventListener('click', () => {
+      filters = { search: '', zone: 'TODAS', status: 'TODOS', action: 'TODAS' };
+      searchInput.value = '';
+      statusFilter.value = 'TODOS';
+      actionFilter.value = 'TODAS';
+      renderAll();
+    });
+
+    // Eventos de filtros y modal
+    searchInput.addEventListener('input', (e) => {
+      filters.search = e.target.value;
+      renderZonesAndCards();
+    });
+    zoneFilter.addEventListener('change', (e) => {
+      filters.zone = e.target.value;
+      renderAll();
+    });
+    statusFilter.addEventListener('change', (e) => {
+      filters.status = e.target.value;
+      renderZonesAndCards();
+    });
+    actionFilter.addEventListener('change', (e) => {
+      filters.action = e.target.value;
+      renderZonesAndCards();
+    });
+
+    document.getElementById('btnNewAssociation').addEventListener('click', () => openModal());
+    document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+    document.getElementById('btnCancelModal').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    function renderAll() {
+      try {
+        ensureAssociationsLoaded();
+        renderZoneControls();
+        renderStats();
+        renderZonesAndCards();
+      } catch (err) {
+        console.error('Error al renderizar la vista:', err);
+        showToast('Error al actualizar la vista de asociaciones', 'error');
+      }
+    }
+
+    // Arranque inicial garantizado en el móvil y escritorio
+    function applyAppIcon() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const grad = ctx.createLinearGradient(0, 0, 180, 180);
+        grad.addColorStop(0, '#0f172a');
+        grad.addColorStop(0.45, '#15803d');
+        grad.addColorStop(1, '#ea580c');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 180, 180);
+
+        ctx.fillStyle = '#eab308';
+        ctx.beginPath();
+        ctx.arc(138, 42, 20, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 7;
+        ctx.lineJoin = 'round';
+        ctx.strokeRect(36, 54, 108, 66);
+
+        ctx.fillStyle = '#16a34a';
+        ctx.fillRect(42, 60, 96, 32);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(62, 128, 11, 0, Math.PI * 2);
+        ctx.arc(118, 128, 11, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 22px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('YORURAL', 90, 162);
+
+        const dataUrl = canvas.toDataURL('image/png');
+        const touchIcon = document.getElementById('appleTouchIcon');
+        const favIcon = document.getElementById('faviconIcon');
+        if (touchIcon) touchIcon.href = dataUrl;
+        if (favIcon) favIcon.href = dataUrl;
+      } catch (e) {
+        // Si el navegador bloquea canvas, conserva logo.png
+      }
+    }
+
+    function bootApp() {
+      try {
+        ensureAssociationsLoaded();
+        applyAppIcon();
+        renderAll();
+        initCloudPersistence();
+      } catch (err) {
+        console.error('Error al iniciar la aplicación:', err);
+        document.body.innerHTML =
+          '<div style="padding:24px;font-family:Inter,sans-serif;background:#f8fafc;color:#0f172a;min-height:100vh;">' +
+          '<h2 style="font-size:18px;font-weight:800;margin-bottom:8px;">Asociaciones Viajes YoRural Travel</h2>' +
+          '<p style="font-size:14px;color:#475569;">No se pudo iniciar la vista: ' +
+          escapeHtml(err && err.message ? err.message : err) +
+          '</p></div>';
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootApp, { once: true });
+    } else {
+      bootApp();
+    }
+    window.addEventListener('load', () => {
+      if (!document.getElementById('zonesContainer')?.children.length) {
+        bootApp();
+      }
+    });
+  </script>
+</body>
+</html>
